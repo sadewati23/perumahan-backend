@@ -92,6 +92,10 @@ export function initConfirmDialog() {
 
             dialog.querySelector('[data-confirm-message]').textContent = pesan;
             lastTrigger = event.submitter || document.activeElement;
+            // Nilai lama dari dialog sebelumnya harus dikosongkan: sebagian
+            // peramban tidak menghapus returnValue saat dialog ditutup dengan Esc,
+            // sehingga nilai "ok" lama bisa terbaca dan mengirim form tanpa konfirmasi.
+            dialog.returnValue = '';
             dialog.showModal();
 
             resolveConfirm = (ok) => {

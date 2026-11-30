@@ -32,11 +32,11 @@
     --color-brand-950: #0f1a33;
 
     /* --- Netral "lembar tapak": kertas, tinta, garis --- */
-    --color-kertas: #f5f6f3;
-    --color-kertas-tua: #ecefe9;
-    --color-tinta: #16211c;
-    --color-tinta-lembut: #3f4a44;
-    --color-garis: #cbd2cb;
+    --color-kertas: #eaf6ff;
+    --color-kertas-tua: #d9efff;
+    --color-tinta: #102a43;
+    --color-tinta-lembut: #486581;
+    --color-garis: #b8d8ee;
 
     /* --- Warna status: sukses --- */
     --color-success-50: #ecfdf5;
@@ -180,6 +180,23 @@
             hover:text-brand-800 hover:underline lg:min-h-0;
     }
 
+    /* Demo animasi halaman publik:
+       default tetap statis; gerak hanya aktif bila pengguna tidak meminta
+       pengurangan gerakan. */
+    .demo-masuk {
+        opacity: 1;
+    }
+
+    .demo-card {
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        .demo-card:hover {
+            transform: translateY(-4px);
+        }
+    }
+
     /* Angka utama: huruf judul sempit + tabular agar rapi sejajar. */
     .angka-utama {
         @apply font-judul tabular-nums tracking-tight text-tinta;
@@ -233,6 +250,20 @@
 
 /* Gerak yang tersisa hanya untuk umpan balik aksi, bukan dekorasi. */
 @media (prefers-reduced-motion: no-preference) {
+    .demo-masuk {
+        animation: demo-masuk .42s cubic-bezier(.22, 1, .36, 1) both;
+    }
+
+    .demo-stagger > * {
+        animation: demo-masuk .42s cubic-bezier(.22, 1, .36, 1) both;
+    }
+
+    .demo-stagger > :nth-child(2) { animation-delay: 60ms; }
+    .demo-stagger > :nth-child(3) { animation-delay: 120ms; }
+    .demo-stagger > :nth-child(4) { animation-delay: 180ms; }
+    .demo-stagger > :nth-child(5) { animation-delay: 240ms; }
+    .demo-stagger > :nth-child(6) { animation-delay: 300ms; }
+
     .nav-animasi { position: relative; }
     .nav-animasi::after {
         content: '';
@@ -274,6 +305,13 @@
     from { opacity: 0; transform: scale(.96); }
 }
 
+@keyframes demo-masuk {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+}
+
 @keyframes toast-masuk {
     from { opacity: 0; transform: translateY(-8px); }
 }
@@ -309,6 +347,26 @@
     @view-transition { navigation: auto; }
     ::view-transition-old(root),
     ::view-transition-new(root) { animation-duration: .18s; }
+}
+
+/* Dialog modal: gulir di dalam dialog (atau di atas backdrop) tidak boleh
+   merambat ke halaman di belakangnya. ::backdrop bukan wadah gulir, jadi
+   overscroll-behavior harus disertai overflow: hidden agar dihormati. */
+dialog:modal {
+    overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+
+/* Peta Leaflet: panes internalnya memakai z-index 400-1000. Tanpa stacking
+   context, angka itu bersaing langsung dengan header sticky (z-40) sehingga
+   peta menimpa header saat halaman digulir. isolation membuat seluruh peta
+   menjadi satu lapisan, jadi z-index internal tidak keluar dari wadahnya. */
+.leaflet-container {
+    isolation: isolate;
 }
 
 @media print {

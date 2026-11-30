@@ -39,14 +39,14 @@
                 <span class="text-slate-700" aria-current="page">Data Perumahan</span>
             </nav>
 
-            <div class="mt-3 max-w-2xl">
+            <div class="demo-masuk mt-3 max-w-2xl">
                 <h1 class="font-judul text-3xl font-semibold tracking-tight text-tinta sm:text-4xl">Daftar perumahan</h1>
                 <p class="mt-2 text-base leading-7 text-slate-600">
                     Jelajahi data perumahan berdasarkan lokasi, status, luasan, dan jumlah unit.
                 </p>
             </div>
 
-            <dl class="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-card border border-garis bg-garis sm:grid-cols-4">
+            <dl class="demo-masuk mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-card border border-garis bg-garis sm:grid-cols-4" style="animation-delay: 60ms">
                 <div class="bg-white px-4 py-3">
                     <dt class="text-xs text-slate-600">Perumahan</dt>
                     <dd class="mt-0.5 font-judul text-xl font-semibold tabular-nums text-tinta">{{ number_format($ringkasan['jumlah'], 0, ',', '.') }}</dd>
@@ -65,7 +65,7 @@
                 </div>
             </dl>
 
-            <form method="GET" data-filter-otomatis class="mt-5">
+            <form method="GET" class="demo-masuk mt-5" style="animation-delay: 120ms">
                 <details data-filter-lipat @if ($adaFilter) data-filter-aktif="1" @endif open
                          class="filter-lipat overflow-hidden rounded-card border border-garis bg-white shadow-card">
                     <summary class="flex cursor-pointer items-center justify-between gap-3 px-4 py-3 md:hidden">
@@ -83,7 +83,7 @@
                     <div class="border-t border-garis p-4 md:border-t-0">
                         <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                             <h2 class="text-sm font-semibold text-tinta">Cari perumahan</h2>
-                            <p class="text-xs text-slate-600">Kecamatan dan status langsung diterapkan saat dipilih.</p>
+                            <p class="text-xs text-slate-600">Pilih kecamatan, status, atau ketik kata kunci, lalu tekan Enter atau tombol Terapkan Filter.</p>
                         </div>
 
                         <div class="mt-3 grid gap-3 md:grid-cols-4">
@@ -177,7 +177,7 @@
             </span>
         </div>
 
-        <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div class="demo-stagger grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             @forelse ($perumahans as $perumahan)
                 @include('publik._card', ['perumahan' => $perumahan])
             @empty

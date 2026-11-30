@@ -11,7 +11,6 @@ import { initSubmitGuard } from './umum/form-submit';
 import { initFormFields } from './umum/form-fields';
 import { initFotoUpload } from './umum/foto-upload';
 import { initCopyTicket } from './publik/copy-ticket';
-import { initFilterOtomatis } from './publik/filter-otomatis';
 import { initFilterLipat } from './publik/filter-lipat';
 import { initNavBagian } from './publik/nav-bagian';
 import { initPetaDetail } from './publik/peta-detail';
@@ -29,7 +28,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initCopyTicket();
 
     // --- Halaman daftar & detail perumahan ---
-    initFilterOtomatis();
     initFilterLipat();
     initNavBagian();
     initPetaDetail();
