@@ -14,14 +14,14 @@
     @vite(['resources/css/app.css', 'resources/js/publik.js'])
     @stack('head')
 </head>
-<body class="flex min-h-screen flex-col bg-kertas font-sans text-slate-700 antialiased">
+<body class="site-public flex min-h-screen flex-col bg-kertas font-sans text-slate-700 antialiased">
     {{-- Skip link untuk navigasi keyboard --}}
     <a href="#main"
        class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg">
         Lewati ke konten utama
     </a>
 
-    <header class="sticky top-0 z-40 border-b border-garis bg-kertas/95 backdrop-blur">
+    <header class="site-header sticky top-0 z-40 border-b border-garis bg-white/95 backdrop-blur">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:gap-4 lg:px-8">
             <a href="{{ route('publik.beranda') }}" class="flex min-w-0 items-center gap-3">
                  @if ($tanpaFoto ?? false)
@@ -30,8 +30,8 @@
                      <x-logo />
                  @endif
                 <span class="min-w-0 leading-tight">
-                    <span class="block truncate text-sm font-semibold text-tinta">Data Perumahan</span>
-                    <span class="block truncate text-xs text-slate-600">{{ config('peta.nama_wilayah') }}</span>
+                    <span class="block truncate text-[0.95rem] font-bold tracking-tight text-tinta">Sistem Data Perumahan</span>
+                    <span class="block truncate text-xs text-slate-500">Portal informasi {{ config('peta.nama_wilayah') }}</span>
                 </span>
             </a>
 
@@ -57,8 +57,8 @@
             </nav>
 
             <a href="{{ route('login') }}"
-                class="shrink-0 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium text-slate-600 transition hover:bg-white hover:text-brand-700">
-                <span class="hidden sm:inline">Masuk </span>Petugas
+                 class="tombol-sekunder hidden shrink-0 border-brand-200 px-3 text-sm text-brand-800 sm:inline-flex">
+                Masuk Petugas
             </a>
         </div>
 
@@ -94,7 +94,7 @@
         @yield('content')
     </main>
 
-    <footer class="mt-12 border-t border-garis bg-white">
+    <footer class="site-footer mt-12 border-t border-garis bg-tinta text-white">
         <div class="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
             <div class="lg:col-span-2">
                 <div class="flex items-center gap-3">
@@ -105,36 +105,36 @@
                      @endif
                     <span class="font-semibold text-tinta">{{ config('app.name') }}</span>
                 </div>
-                <p class="mt-3 max-w-md text-sm leading-6 text-slate-600">
+                <p class="mt-3 max-w-md text-sm leading-6 text-blue-100">
                     Portal data perumahan {{ config('peta.nama_wilayah') }}: lokasi administratif, titik koordinat,
                     luas lahan, jumlah unit, RTH, KDB/KDH, lahan pemakaman, PSU, serta status subsidi, komersil, atau campuran.
                 </p>
-                <p class="mt-3 text-xs text-slate-600">
+                <p class="mt-3 text-xs text-blue-200">
                     Sumber data: pendataan petugas di lapangan. Data diperbarui secara berkala.
                 </p>
             </div>
 
             <div>
-                <p class="text-sm font-semibold text-tinta">Jelajahi</p>
-                <ul class="mt-3 space-y-2 text-sm text-slate-600">
-                    <li><a href="{{ route('publik.perumahan.index') }}" class="hover:text-brand-700 hover:underline">Daftar Perumahan</a></li>
-                    <li><a href="{{ route('publik.peta') }}" class="hover:text-brand-700 hover:underline">Peta Sebaran</a></li>
-                    <li><a href="{{ route('lapor.create') }}" class="hover:text-brand-700 hover:underline">Lapor Kerusakan / Pengaduan</a></li>
-                    <li><a href="{{ route('cek-laporan.index') }}" class="hover:text-brand-700 hover:underline">Cek Status Laporan</a></li>
-                    <li><a href="{{ route('publik.peta.geojson') }}" target="_blank" rel="noopener" class="hover:text-brand-700 hover:underline">Unduh GeoJSON</a></li>
+                <p class="text-sm font-semibold text-white">Jelajahi</p>
+                <ul class="mt-3 space-y-2 text-sm text-blue-100">
+                    <li><a href="{{ route('publik.perumahan.index') }}" class="hover:text-white hover:underline">Daftar Perumahan</a></li>
+                    <li><a href="{{ route('publik.peta') }}" class="hover:text-white hover:underline">Peta Sebaran</a></li>
+                    <li><a href="{{ route('lapor.create') }}" class="hover:text-white hover:underline">Lapor Kerusakan / Pengaduan</a></li>
+                    <li><a href="{{ route('cek-laporan.index') }}" class="hover:text-white hover:underline">Cek Status Laporan</a></li>
+                    <li><a href="{{ route('publik.peta.geojson') }}" target="_blank" rel="noopener" class="hover:text-white hover:underline">Unduh GeoJSON</a></li>
                 </ul>
             </div>
 
             <div>
-                <p class="text-sm font-semibold text-tinta">Untuk Petugas</p>
-                <ul class="mt-3 space-y-2 text-sm text-slate-600">
-                    <li><a href="{{ route('login') }}" class="hover:text-brand-700 hover:underline">Masuk Admin / Petugas</a></li>
-                    <li class="text-slate-600">Pendataan dan pemutakhiran data dilakukan oleh petugas terverifikasi.</li>
+                <p class="text-sm font-semibold text-white">Untuk Petugas</p>
+                <ul class="mt-3 space-y-2 text-sm text-blue-100">
+                    <li><a href="{{ route('login') }}" class="hover:text-white hover:underline">Masuk Admin / Petugas</a></li>
+                    <li class="text-blue-200">Pendataan dan pemutakhiran data dilakukan oleh petugas terverifikasi.</li>
                 </ul>
             </div>
         </div>
 
-        <div class="border-t border-garis px-4 py-4 text-center text-xs text-slate-600 lg:px-8">
+        <div class="border-t border-white/15 px-4 py-4 text-center text-xs text-blue-200 lg:px-8">
             &copy; {{ date('Y') }} {{ config('app.name') }}.
         </div>
     </footer>

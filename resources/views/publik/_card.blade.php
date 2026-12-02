@@ -1,7 +1,7 @@
 @php
     $tema = $perumahan->status_theme;
 @endphp
-<article class="demo-card group relative flex h-full flex-col overflow-hidden rounded-card border border-garis border-t-4 {{ $tema['rail_top'] }} bg-white shadow-card transition hover:shadow-card-hover focus-within:ring-2 focus-within:ring-brand-600 focus-within:ring-offset-2">
+<article class="demo-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 {{ $tema['rail_top'] }} bg-white shadow-card transition hover:shadow-card-hover focus-within:ring-2 focus-within:ring-brand-600 focus-within:ring-offset-2">
     <div class="relative">
         <x-foto-perumahan :perumahan="$perumahan" class="aspect-[16/9] w-full" />
         <span class="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 shadow-card {{ $perumahan->status_badge_class }}">

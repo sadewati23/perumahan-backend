@@ -98,6 +98,27 @@
     --shadow-pop: 0 10px 15px -3px rgb(22 33 28 / 0.12), 0 4px 6px -4px rgb(22 33 28 / 0.1);
 }
 
+.public-hero {
+    background: #0b3478;
+}
+
+.public-hero__wash {
+    background:
+        radial-gradient(circle at 78% 18%, rgb(52 211 235 / .22), transparent 28%),
+        linear-gradient(120deg, #092a63 0%, #0f4c9b 58%, #0c3678 100%);
+}
+
+.site-footer a,
+.site-footer button {
+    min-height: 44px;
+    align-items: center;
+}
+
+@media (min-width: 640px) {
+    .site-footer a,
+    .site-footer button { min-height: 0; }
+}
+
 /* Warna grafik. Chart.js tidak bisa membaca var() CSS, jadi modul JS
    resources/js/admin/grafik-dashboard.js mengambil nilai ini lewat
    getComputedStyle dan memakai cadangan bila kosong.
