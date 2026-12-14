@@ -1,7 +1,7 @@
 # Peta Proyek (Tajam) — Sistem Informasi Data Perumahan
 
 > Dokumen hasil pembacaan langsung kode: rute, controller, model, migrasi, service, middleware, konfigurasi, dan test.
-> Versi ringkas/naratif ada di `PETA-PROYEK.md`; versi ini memuat detail teknis yang diverifikasi (skema kolom final, nilai throttle, cache key, header keamanan).
+> Dokumen ini adalah peta teknis utama yang memuat skema kolom final, nilai throttle, cache key, header keamanan, dan alur aplikasi.
 
 - **Nama aplikasi:** Sistem Informasi Data Perumahan (DPRKP — Kota Cirebon)
 - **Jenis:** Aplikasi web pendataan perumahan & PSU + WebGIS + pengaduan warga
@@ -100,8 +100,8 @@ perumahan-backend/
 ├── .env.example
 ├── composer.json / package.json / vite.config.js
 ├── phpunit.xml
-├── PETA-PROYEK.md · README.md · HOSTING.md · HOSTING-DPRKP.md · CHANGELOG.md
-└── LAPORAN-KEAMANAN.md
+├── PETA-PROYEK-TAJAM.md · README.md · HOSTING.md · HOSTING-DPRKP.md
+└── docs/uml/                 # Diagram arsitektur dan alur aplikasi
 ```
 
 ---
@@ -542,4 +542,4 @@ Akun seed (non-produksi): `UserSeeder` membuat admin & petugas. Untuk produksi g
 
 ---
 
-*Dokumen ini dibuat dari pembacaan langsung source code. Versi naratif: `PETA-PROYEK.md`. Panduan deploy: `HOSTING.md`.*
+*Dokumen ini dibuat dari pembacaan langsung source code. Panduan deploy: `HOSTING.md` dan `HOSTING-DPRKP.md`.*
