@@ -320,8 +320,7 @@ Berada di `app/Console/Commands/`:
 ```text
 resources/js/
 ├── publik.js          # Entri 1: seluruh halaman publik
-├── admin.js           # Entri 2: layouts/admin + admin/auth/*
-├── bootstrap.js       # Bootstrap awal
+├── admin.js           # Entri 2: layouts/admin + login/*
 ├── umum/              # Dipakai kedua area
 │   ├── flash.js, form-fields.js, form-submit.js
 │   └── foto-upload.js, kompres-gambar.js
@@ -336,6 +335,9 @@ resources/js/
 - Dibangun via Vite (`vite.config.js`, dua input) — `npm run build`.
 - Kepatuhan pemisahan JS dipantau `tests/Feature/CakupanJsTest.php`.
 - Leaflet 1.9.4 & Chart.js 4 dimuat dari CDN dengan **SRI** — perbarui hash integrity saat naik versi.
+
+Sumber kebenaran route: `php artisan route:list --except-vendor`.
+Audit terakhir mencatat **55 route web aktif** dan tidak ada route `/api/*`.
 
 ---
 

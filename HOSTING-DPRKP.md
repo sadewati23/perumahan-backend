@@ -70,7 +70,7 @@ Jangan menjalankan `DatabaseSeeder` pada production. Buat akun administrator
 melalui prompt interaktif berikut (password tidak menjadi argumen command):
 
 ```bash
-php artisan admin:buat admin@dprkp.cirebonkota.go.id
+php artisan admin:buat admin admin@dprkp.cirebonkota.go.id
 ```
 
 Setelah deployment, jalankan pemeriksaan konfigurasi. Perintah gagal bila
@@ -96,7 +96,9 @@ Target storage harus tersedia:
 public/storage -> storage/app/public
 ```
 
-Foto perumahan dan foto laporan disimpan pada `storage/app/public`.
+Foto perumahan disimpan pada `storage/app/public`. Foto laporan warga dan foto
+hasil perbaikan disimpan pada disk privat `storage/app/private` dan hanya
+disajikan melalui route admin yang terautentikasi.
 
 Jika shared hosting tidak mengizinkan `storage:link`, buat symbolic link melalui
 SSH atau cPanel Terminal. Jangan memindahkan foto ke `public/images`.
@@ -116,6 +118,16 @@ User web server harus dapat menulis ke:
 storage/
 bootstrap/cache/
 ```
+
+Setelah deploy, jalankan pemeriksaan read-only:
+
+```bash
+php artisan produksi:periksa
+php artisan storage:bersihkan-yatim
+```
+
+Perintah pembersihan hanya simulasi. Gunakan `--hapus` setelah daftar file
+orphan diverifikasi.
 
 Contoh Linux:
 

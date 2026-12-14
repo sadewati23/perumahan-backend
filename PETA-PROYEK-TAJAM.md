@@ -398,8 +398,7 @@ Hapus perumahan / laporan / kecamatan / kelurahan / pengguna → `role:admin` + 
 ```text
 resources/js/
 ├── publik.js          # entri 1: seluruh halaman publik
-├── admin.js           # entri 2: layouts/admin + admin/auth/*
-├── bootstrap.js
+├── admin.js           # entri 2: layouts/admin + login/*
 ├── umum/              # flash, form-fields, form-submit, foto-upload, kompres-gambar
 ├── publik/            # copy-ticket, filter-lipat, kembali-atas, lightbox, nav-bagian, peta-detail
 └── admin/             # baris-dinamis, confirm-dialog, grafik-dashboard, sidebar
