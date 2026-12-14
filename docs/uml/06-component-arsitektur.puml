@@ -1,0 +1,112 @@
+@startuml Component Diagram - Arsitektur Aplikasi
+title Diagram Komponen: Arsitektur Aplikasi Laravel 12
+
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam component {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+}
+skinparam databaseBackgroundColor #ECFDF5
+skinparam nodeBackgroundColor #F1F5F9
+
+package "Browser" {
+  [Portal Publik\nBlade + publik.js] as WebPublik
+  [Area Admin\nBlade + admin.js] as WebAdmin
+}
+
+package "Laravel 12" {
+
+  package "Routing" {
+    [routes/web.php\n(pemuat tipis)] as WebPhp
+    [routes/publik.php] as RoutePublik
+    [routes/auth.php] as RouteAuth
+    [routes/admin.php] as RouteAdmin
+  }
+
+  package "HTTP Layer" {
+    [Middleware\nSecurityHeaders (global)\nauth, active, role, tanpa-cache\nthrottle, password.confirm] as Middleware
+    [Controllers Publik\nPublikController\nLaporanController\nCekLaporanController] as CtlPublik
+    [Controllers Admin\nDashboard, Perumahan, Laporan,\nLaporanPerbaikan, Kecamatan,\nKelurahan, User, Auth] as CtlAdmin
+    [Form Requests\nStoreLaporan, CariLaporan,\nStorePerumahan, ImportPerumahan] as Requests
+    [Rules\nUsername, TurnstileTerverifikasi] as Rules
+  }
+
+  package "Domain & Service" {
+    [Eloquent Models\nUser, Perumahan, Laporan,\nKecamatan, Kelurahan,\nPsuPerumahan, TipeUnit,\nLaporanFoto, LaporanRiwayat] as Models
+    [Services\nDashboardStatistikService\nPerumahanImportService\nPerumahanPetaService] as Services
+    [Support\nFilterQuery, FotoBersih,\nSesiPengguna, HostTepercaya,\nNamaPerumahan, TurnstileKonfigurasi,\ndll.] as Support
+    [Console Commands\nadmin:buat, laporan:hapus-kedaluwarsa,\nstorage:bersihkan-yatim,\nproduksi:periksa, dll.] as Console
+  }
+
+  package "Presentation" {
+    [Blade Views\nlayouts/publik, layouts/admin,\npublik/**, admin/**, login/**] as Views
+    [Notifications\nResetPasswordNotification] as Notif
+  }
+}
+
+database "MySQL / MariaDB" as DB
+storage "Disk publik\nstorage/app/public" as DiskPublik
+storage "Disk privat\nstorage/app/local" as DiskPrivat
+
+cloud "Layanan luar" {
+  [Cloudflare Turnstile] as Turnstile
+  [Tile OpenStreetMap\nCDN Leaflet & Chart.js] as CDN
+  [SMTP server] as SMTP
+}
+
+' --- Alur utama ---
+WebPublik --> WebPhp
+WebAdmin --> WebPhp
+WebPhp --> RoutePublik
+WebPhp --> RouteAuth
+WebPhp --> RouteAdmin
+
+RoutePublik --> Middleware
+RouteAuth --> Middleware
+RouteAdmin --> Middleware
+
+Middleware --> CtlPublik
+Middleware --> CtlAdmin
+
+CtlPublik --> Requests
+CtlAdmin --> Requests
+Requests --> Rules
+
+CtlPublik --> Models
+CtlAdmin --> Models
+CtlPublik --> Services
+CtlAdmin --> Services
+CtlPublik --> Support
+CtlAdmin --> Support
+Services --> Models
+Services --> Support
+
+CtlPublik --> Views
+CtlAdmin --> Views
+CtlPublik --> Notif
+Notif ..> SMTP : kirim email
+
+Models --> DB : PDO
+CtlPublik --> DiskPrivat : foto laporan
+CtlAdmin --> DiskPrivat : baca foto laporan
+CtlAdmin --> DiskPublik : foto perumahan
+Support --> DiskPublik
+Support --> DiskPrivat
+
+CtlPublik ..> Turnstile : verifikasi CAPTCHA
+WebPublik ..> CDN : tile & library
+WebAdmin ..> CDN : grafik & peta
+
+Console --> Models
+Console --> Services
+Console --> Support
+
+note bottom of Middleware
+  Area admin memakai auth + active +
+  tanpa-cache. Aksi hapus menambah
+  role:admin + simpan-tujuan-konfirmasi +
+  password.confirm.
+end note
+
+@enduml

@@ -1,0 +1,87 @@
+@startuml Sequence Diagram - Impor Perumahan
+title Diagram Sequence: Impor Data Perumahan (CSV / Excel)
+
+autonumber
+skinparam shadowing false
+skinparam SequenceMessageAlign left
+
+actor "Admin / Petugas" as User
+participant "Browser\n(/admin/perumahan/impor)" as Browser
+participant "Route\nauth + active + tanpa-cache" as Route
+participant "ImportPerumahanRequest" as Req
+participant "PerumahanController" as Ctl
+participant "PerumahanImportService" as Svc
+participant "PhpSpreadsheet" as Sheet
+participant "Validator + DB" as DB
+participant "Cache" as Cache
+
+== Halaman & template ==
+User -> Browser : GET /admin/perumahan/impor
+Browser -> Route : request
+Route -> Ctl : import()
+Ctl -> Ctl : kolomTemplate()
+Ctl --> Browser : view admin.perumahan.import
+Browser --> User : form unggah + daftar kolom
+
+User -> Browser : klik unduh template
+Browser -> Ctl : GET template.csv / template.xlsx
+Ctl --> Browser : streamDownload template
+Browser --> User : file template
+
+== Unggah & proses ==
+User -> Browser : pilih file CSV/XLSX/XLS
+Browser -> Route : POST /admin/perumahan/impor
+Route -> Req : validasi file\n(mimes csv,txt,xlsx,xls — maks. 4 MB)
+alt file tidak valid
+  Req --> Browser : 422 pesan validasi
+else file valid
+  Req -> Ctl : simpanImport(request)
+  Ctl -> Svc : impor(file)
+
+  Svc -> Sheet : muat spreadsheet\n(deteksi delimiter CSV / IOFactory)
+  Sheet --> Svc : worksheet
+  Svc -> Svc : baca header + petakan alias kolom\n+ lewati baris kosong
+  alt file kosong / header tak dikenali / > 500 baris
+    Svc --> Ctl : ValidationException
+    Ctl --> Browser : redirect + daftar error
+  else baris terbaca
+    Svc -> DB : kunciDatabase()\n(1 query join kelurahan)
+
+    loop setiap baris data
+      Svc -> Svc : validasiBaris(row)
+      Svc -> Svc : normalisasi nama\n(NamaPerumahan)
+      Svc -> DB : resolusiKelurahan(row)
+      Svc -> Svc : validator rules + validasiTambahan\n(tahun, luas RTH, batas koordinat peta)
+      Svc -> Svc : cek duplikat di DB & di file
+      alt baris bermasalah
+        Svc -> Svc : kumpulkan pesan error
+      else baris valid
+        Svc -> Svc : masukkan ke daftar sisipan
+      end
+    end
+
+    alt ada error pada baris mana pun
+      Svc --> Ctl : ValidationException\n(ALL-OR-NOTHING, tidak ada yang disimpan)
+      Ctl --> Browser : redirect + semua error per baris
+    else semua baris valid
+      Svc -> DB : BEGIN TRANSACTION
+      loop setiap data sisipan
+        Svc -> DB : INSERT perumahan
+      end
+      alt unique constraint (balapan request lain)
+        DB --> Svc : UniqueConstraintViolationException
+        Svc -> DB : ROLLBACK
+        Svc --> Ctl : ValidationException "bentrok data"
+        Ctl --> Browser : redirect + pesan
+      else sukses
+        DB --> Svc : COMMIT
+        Svc --> Ctl : jumlah data tersimpan
+        Ctl -> Cache : peta.hapusCache()\n+ forget dashboard.statistik
+        Ctl --> Browser : redirect index\n"Impor berhasil. N data ditambahkan."
+        Browser --> User : daftar perumahan terbaru
+      end
+    end
+  end
+end
+
+@enduml

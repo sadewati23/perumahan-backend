@@ -1,0 +1,181 @@
+@startuml Class Diagram - Model Domain
+title Diagram Kelas: Model Domain (Eloquent)
+
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+  ArrowColor #334155
+}
+hide circle
+hide empty members
+
+class User {
+  +id : bigint
+  +name : string
+  +username : string
+  +email : string
+  +role : string «admin | petugas»
+  +is_active : boolean
+  +jabatan : string?
+  +password : string «hashed»
+  +remember_token : string?
+  +isAdmin() : bool
+  +sendPasswordResetNotification(token)
+}
+
+class Kecamatan {
+  +id : bigint
+  +kode : string
+  +nama : string
+  +kabupaten_kota : string
+  +kelurahans() : HasMany
+  +perumahans() : HasManyThrough
+}
+
+class Kelurahan {
+  +id : bigint
+  +kecamatan_id : FK
+  +kode : string
+  +nama : string
+  +kode_pos : string?
+  +kecamatan() : BelongsTo
+  +perumahans() : HasMany
+  +nama_lengkap : string
+}
+
+class Perumahan {
+  +id : bigint
+  +nama : string
+  +pengembang : string?
+  +kelurahan_id : FK
+  +alamat : string?
+  +rt : string?
+  +rw : string?
+  +latitude : decimal(10,7)?
+  +longitude : decimal(10,7)?
+  +luas_lahan : decimal(12,2)
+  +jumlah_unit : int
+  +status : string «subsidi | komersil | campuran»
+  +tahun_pembuatan : year?
+  +tahun_selesai : year?
+  +jumlah_rth : int
+  +luas_rth : decimal(12,2)
+  +kdb : decimal(5,2)?
+  +kdh : decimal(5,2)?
+  +ada_lahan_pemakaman : boolean
+  +luas_lahan_pemakaman : decimal(12,2)?
+  +lokasi_lahan_pemakaman : string?
+  +foto_path : string?
+  +keterangan : text?
+  +kelurahan() : BelongsTo
+  +psu() : HasMany
+  +tipeUnits() : HasMany
+  +laporans() : HasMany
+  +scopeFilter(filters) : Builder
+  +featureCollection() : array «GeoJSON»
+  +titikPeta() : array
+}
+
+class PsuPerumahan {
+  +id : bigint
+  +perumahan_id : FK
+  +jenis : string
+  +jumlah : decimal(12,2)
+  +satuan : string?
+  +kondisi : string «baik | rusak_ringan | rusak_berat»
+  +keterangan : text?
+  +perumahan() : BelongsTo
+}
+
+class TipeUnit {
+  +id : bigint
+  +perumahan_id : FK
+  +tipe : string
+  +jumlah_unit : int
+  +luas_tanah : decimal(12,2)?
+  +luas_bangunan : decimal(12,2)?
+  +keterangan : text?
+  +perumahan() : BelongsTo
+}
+
+class Laporan {
+  +id : bigint
+  +kode : string «LPR-/PGN-/BLR-»
+  +jenis : string «kerusakan | pengaduan | bangunan_liar»
+  +perumahan_id : FK?
+  +kelurahan_id : FK?
+  +psu_perumahan_id : FK?
+  +lokasi_teks : string?
+  +latitude : decimal?
+  +longitude : decimal?
+  +nama_pelapor : string
+  +kontak_pelapor : string?
+  +judul : string
+  +deskripsi : text
+  +tingkat : string? «rusak_ringan | rusak_berat»
+  +tanggal_kejadian : date?
+  +persentase_kerusakan : decimal(5,2)?
+  +panjang_kerusakan : decimal(8,2)?
+  +status : string «baru | diproses | selesai | ditolak»
+  +catatan_petugas : text?
+  +deskripsi_aksi_selesai : text?
+  +selesai_pada : datetime?
+  +jangan_hapus_otomatis : boolean
+  +ditangani_oleh : FK?
+  +ditangani_pada : datetime?
+  +perumahan() : BelongsTo
+  +kelurahan() : BelongsTo
+  +psu() : BelongsTo
+  +fotos() : HasMany
+  +fotosLaporan() : HasMany
+  +fotosPerbaikan() : HasMany
+  +penangan() : BelongsTo
+  +riwayats() : HasMany
+  +scopeFilter(filters) : Builder
+  +scopeJatuhTempoHapus() : Builder
+  +scopeDapatDicari() : Builder
+  +buatKode(jenis) : string
+  +hapusPermanen() : void
+}
+
+class LaporanFoto {
+  +id : bigint
+  +laporan_id : FK
+  +path : string «disk privat»
+  +tipe : string «laporan | perbaikan»
+  +keterangan : string?
+  +deskripsi_aksi_selesai : text?
+  +diunggah_oleh : FK?
+  +laporan() : BelongsTo
+  +pengunggah() : BelongsTo
+}
+
+class LaporanRiwayat {
+  +id : bigint
+  +laporan_id : FK
+  +user_id : FK?
+  +status_lama : string
+  +status_baru : string
+  +catatan : text?
+  +created_at : datetime
+  +laporan() : BelongsTo
+  +user() : BelongsTo
+}
+
+' --- Relasi & multiplisitas ---
+Kecamatan "1" --> "1..*" Kelurahan : memiliki
+Kelurahan "1" --> "0..*" Perumahan : menaungi
+Perumahan "1" *-- "0..*" PsuPerumahan : memiliki (cascade)
+Perumahan "1" *-- "0..*" TipeUnit : memiliki (cascade)
+Perumahan "1" *-- "0..*" Laporan : dilaporkan (cascade)
+Kelurahan "1" --> "0..*" Laporan : lokasi alternatif (nullOnDelete)
+PsuPerumahan "1" --> "0..*" Laporan : objek rusak (nullOnDelete)
+Laporan "1" *-- "0..*" LaporanFoto : memiliki (cascade)
+Laporan "1" *-- "0..*" LaporanRiwayat : mencatat (cascade)
+User "1" --> "0..*" Laporan : menangani / ditangani_oleh
+User "1" --> "0..*" LaporanFoto : mengunggah / diunggah_oleh
+User "1" --> "0..*" LaporanRiwayat : mengubah status
+
+@enduml

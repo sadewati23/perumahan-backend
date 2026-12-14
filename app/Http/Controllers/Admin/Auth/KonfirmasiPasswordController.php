@@ -12,7 +12,7 @@ class KonfirmasiPasswordController extends Controller
 {
     public function create(): View
     {
-        return view('admin.auth.konfirmasi-password', [
+        return view('login.konfirmasi-password', [
             'menit' => (int) ceil(config('auth.password_timeout', 900) / 60),
         ]);
     }

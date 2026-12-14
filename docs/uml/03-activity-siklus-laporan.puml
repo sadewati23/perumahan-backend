@@ -1,0 +1,103 @@
+@startuml Activity Diagram - Siklus Laporan Warga
+title Diagram Aktivitas: Siklus Laporan Warga (kirim → tangani → hapus)
+
+skinparam shadowing false
+skinparam ActivityBackgroundColor #F8FAFC
+skinparam ActivityBorderColor #334155
+skinparam ActivityDiamondBackgroundColor #FEF3C7
+skinparam ActivityDiamondBorderColor #B45309
+
+|Warga|
+start
+:Isi form /lapor\n(kerusakan / pengaduan / bangunan liar);
+:Kirim laporan + maks. 3 foto bukti;
+
+|Sistem|
+:throttle:lapor;
+:Honeypot "jawaban_cadangan" terisi?;
+if (ya) then (ya)
+  :Balas "Laporan berhasil dikirim";\n<color:#B91C1C>tanpa menyimpan data</color>;
+  stop
+endif
+
+:Validasi StoreLaporanRequest\n(aturan kondisional per jenis);
+if (valid?) then (tidak)
+  :Tampilkan pesan validasi;
+  stop
+endif
+
+if (Turnstile aktif?) then (ya)
+  :Verifikasi TurnstileTerverifikasi;
+  if (token valid?) then (tidak)
+    :Tolak dengan pesan validasi;
+    stop
+  endif
+endif
+
+:Re-encode foto + hapus EXIF\n(FotoBersih, di luar transaksi);
+:Transaksi DB:\nsimpan Laporan (status = baru) + LaporanFoto;
+if (transaksi gagal?) then (ya)
+  :Hapus file foto yang sudah tersimpan;
+  :Lempar error;
+  stop
+endif
+
+:Buat kode tiket LPR-/PGN-/BLR-YYYYMMDD-XXXX;
+:Tampilkan kode tiket ke warga;
+
+|Petugas/Admin|
+:Login ke area admin;
+:Buka daftar laporan & filter;
+:Pilih laporan;
+:Ubah status + catatan penanganan;
+
+|Sistem|
+:Validasi status (baru/diproses/selesai/ditolak);
+:Transaksi DB: update laporan\n+ set ditangani_oleh & ditangani_pada;
+
+if (status berubah?) then (ya)
+  :Catat LaporanRiwayat\n(status_lama, status_baru, catatan);
+endif
+
+if (status = selesai?) then (ya)
+  :Set selesai_pada sekali\n(tidak menimpa timestamp lama);
+else (tidak)
+  :Kosongkan selesai_pada;
+endif
+
+:Hapus cache dashboard & badge sidebar;
+
+|Warga|
+:Buka /cek-laporan;
+:Masukkan kode tiket;
+|Sistem|
+:Cari laporan dengan scope dapatDicari;
+if (ditemukan & belum jatuh tempo?) then (ya)
+  :Tampilkan status, riwayat, catatan\n(tanpa foto bukti / perbaikan);
+else (tidak)
+  :Pesan "tidak ditemukan atau\nsudah melewati masa pencarian";
+endif
+
+|Scheduler|
+:Setiap jam: laporan:hapus-kedaluwarsa;
+if (LAPORAN_HAPUS_OTOMATIS aktif?) then (tidak)
+  :Lewati;
+  stop
+endif
+if (LAPORAN_HAPUS_OTOMATIS_SEJAK kosong?) then (ya)
+  :Fail-closed: batalkan + Log::error\n(tidak menghapus apa pun);
+  stop
+endif
+
+:Ambil laporan selesai yang lewat N hari\n& jangan_hapus_otomatis = false;
+if (mode --dry-run?) then (ya)
+  :Tampilkan daftar kandidat;
+  stop
+endif
+
+:Hapus permanen laporan + riwayat + foto (DB);
+:Hapus file foto dari disk privat;
+:Catat Log::info;
+stop
+
+@enduml

@@ -44,10 +44,10 @@ class StoreLaporanRequest extends FormRequest
 
     public function rules(): array
     {
-        // Kontak HP/WA tidak lagi diminta (dihapus dari form) — kolom tetap ada di DB untuk data lama.
         $aturan = [
             'jenis' => ['nullable', 'in:'.implode(',', array_keys(Laporan::JENIS))],
             'nama_pelapor' => ['required', 'string', 'max:100'],
+            'kontak_pelapor' => ['nullable', 'string', 'max:100', 'regex:/^[\d\s+\-().]+$/'],
             'judul' => ['required', 'string', 'max:150'],
             'deskripsi' => ['required', 'string', 'max:2000'],
             'foto' => ['nullable', 'array', 'max:3'],
@@ -104,6 +104,7 @@ class StoreLaporanRequest extends FormRequest
         return [
             'jenis.in' => 'Jenis laporan tidak valid.',
             'nama_pelapor.required' => 'Nama pelapor wajib diisi.',
+            'kontak_pelapor.regex' => 'Nomor HP hanya boleh berisi angka, spasi, dan tanda baca telepon.',
             'judul.required' => 'Judul laporan wajib diisi.',
             'deskripsi.required' => 'Uraian wajib diisi.',
             'foto.max' => 'Foto bukti maksimal 3 file.',

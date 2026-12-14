@@ -27,7 +27,7 @@ class AuthController extends Controller
             return redirect()->route('dashboard');
         }
 
-        return view('admin.auth.login');
+        return view('login.login');
     }
 
     public function login(Request $request): RedirectResponse
@@ -168,7 +168,7 @@ class AuthController extends Controller
      */
     public function showForgotPassword(): View
     {
-        return view('admin.auth.forgot-password');
+        return view('login.forgot-password');
     }
 
     /**
@@ -195,7 +195,7 @@ class AuthController extends Controller
      */
     public function showResetPassword(Request $request, string $token): View
     {
-        return view('admin.auth.reset-password', [
+        return view('login.reset-password', [
             'token' => $token,
             'email' => $request->query('email'),
         ]);

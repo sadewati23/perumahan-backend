@@ -1,0 +1,67 @@
+@startuml Sequence Diagram - Kirim Laporan Warga
+title Diagram Sequence: Warga Mengirim Laporan
+
+autonumber
+skinparam shadowing false
+skinparam SequenceMessageAlign left
+
+actor "Warga" as Warga
+participant "Browser\n(form /lapor)" as Browser
+participant "Route + Middleware\nthrottle:lapor" as Route
+participant "StoreLaporanRequest" as Req
+participant "LaporanController\n(Publik)" as Ctl
+participant "FotoBersih" as Foto
+participant "Storage\n(disk privat)" as Disk
+participant "Database" as DB
+participant "View" as View
+
+== Membuka form ==
+Warga -> Browser : GET /lapor
+Browser -> Route : request
+Route -> Ctl : create()
+Ctl -> Ctl : TurnstileKonfigurasi::catat()
+Ctl -> DB : ambil perumahan + PSU\n& kelurahan
+DB --> Ctl : data referensi
+Ctl --> View : publik.lapor.form
+View --> Browser : HTML form
+Browser --> Warga : tampilkan form
+
+== Mengirim laporan ==
+Warga -> Browser : isi data + pilih maks. 3 foto\n+ klik Kirim
+Browser -> Route : POST /lapor\n(multipart/form-data)
+Route -> Req : validasi aturan kondisional\n+ honeypot + Turnstile
+alt data tidak valid
+  Req --> Browser : 422 + pesan validasi
+  Browser --> Warga : tampilkan error
+else data valid
+  Req -> Ctl : store(request)
+  alt field honeypot "jawaban_cadangan" terisi
+    Ctl --> Browser : redirect "Laporan berhasil dikirim"
+    note right : Respons palsu untuk bot.\nTidak ada data disimpan.
+  else bukan bot
+    Ctl -> Ctl : dataLaporan()
+    loop setiap foto bukti
+      Ctl -> Foto : simpan(file, 'laporan', disk)
+      Foto -> Foto : re-encode + hapus EXIF\n+ kompresi
+      Foto -> Disk : put(path)
+      Disk --> Foto : ok
+      Foto --> Ctl : path
+    end
+
+    Ctl -> DB : BEGIN TRANSACTION
+    Ctl -> DB : INSERT laporan\nkode = buatKode(jenis)\nstatus = 'baru'
+    Ctl -> DB : INSERT laporan_fotos\n(path per file)
+    alt transaksi gagal
+      DB --> Ctl : exception
+      Ctl -> Disk : delete(path[]) — bersihkan file yatim
+      Ctl --> Browser : error
+    else transaksi sukses
+      DB --> Ctl : laporan + id
+      Ctl -> DB : COMMIT
+      Ctl --> Browser : redirect + laporan_kode\n+ laporan_jenis
+      Browser --> Warga : tampilkan kode tiket\nLPR-/PGN-/BLR-YYYYMMDD-XXXX
+    end
+  end
+end
+
+@enduml

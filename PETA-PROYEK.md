@@ -120,7 +120,7 @@ routes/web.php
 
 ## 4. Modul: Autentikasi
 
-**Rute:** `routes/auth.php` (middleware `guest` + `tanpa-cache`) → **Controller:** `Admin\Auth\AuthController` → **View:** `resources/views/admin/auth/`
+**Rute:** `routes/auth.php` (middleware `guest` + `tanpa-cache`) → **Controller:** `Admin\Auth\AuthController` → **View:** `resources/views/login/`
 
 | Route | Method | Fungsi |
 | --- | --- | --- |
@@ -131,7 +131,7 @@ routes/web.php
 | POST `/admin/logout` | `AuthController@logout` | Keluar (ada di `admin.php`) |
 | GET/POST `/admin/konfirmasi-password` | `KonfirmasiPasswordController` | Konfirmasi password untuk aksi berbahaya (throttle 6/menit) |
 
-- **View:** `login`, `forgot-password`, `reset-password`, `konfirmasi-password` (di `views/admin/auth/`)
+- **View:** `login`, `forgot-password`, `reset-password`, `konfirmasi-password` (di `views/login/`)
 - **Notification:** `app/Notifications/ResetPasswordNotification.php`
 
 ---

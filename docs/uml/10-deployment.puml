@@ -1,0 +1,72 @@
+@startuml Deployment Diagram - Produksi
+title Diagram Deployment: Topologi Produksi
+
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam node {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+}
+skinparam databaseBackgroundColor #ECFDF5
+skinparam cloudBackgroundColor #EFF6FF
+
+node "Perangkat Pengguna" {
+  [Browser web\n(desktop / mobile)] as Browser
+}
+
+cloud "Internet" {
+  [Cloudflare Turnstile\n(verifikasi CAPTCHA)] as Turnstile
+  [Tile OpenStreetMap\nLeaflet & Chart.js CDN] as CDN
+}
+
+node "Server Hosting" {
+
+  node "Web Server\nApache / Nginx" {
+    [DocumentRoot: public/\nindex.php + .htaccess] as Web
+  }
+
+  node "PHP 8.2+ — Laravel 12" {
+    [Aplikasi Laravel\nroutes → middleware → controller\n→ service → Eloquent] as App
+    [Scheduler cron\n* * * * * php artisan schedule:run] as Cron
+    [Artisan CLI\nmigrate, produksi:periksa,\nlaporan:hapus-kedaluwarsa] as CLI
+  }
+
+  database "MySQL / MariaDB" as DB
+
+  folder "storage/app/public\nfoto perumahan" as StoragePub
+  folder "storage/app/local\nfoto bukti & perbaikan (privat)" as StoragePriv
+  folder "storage/logs\nlaravel.log" as Logs
+}
+
+node "Layanan Email" {
+  [SMTP server] as SMTP
+}
+
+' --- Koneksi ---
+Browser --> Web : HTTPS
+Web --> App : FastCGI / PHP-FPM
+App --> DB : PDO (MySQL)
+App --> StoragePub : baca/tulis (disk public)
+App --> StoragePriv : baca/tulis (disk local)
+App --> Logs : tulis log
+Cron --> App : jalankan command
+CLI --> DB : migration / audit
+App ..> SMTP : email reset password
+Browser ..> Turnstile : token CAPTCHA
+Browser ..> CDN : tile peta & library
+App ..> CDN : URL tile (server-render)
+
+note bottom of Cron
+  Wajib berjalan tiap menit. Tugas terjadwal:
+  laporan:hapus-kedaluwarsa (hourly,
+  withoutOverlapping).
+end note
+
+note bottom of StoragePriv
+  Tidak dapat diakses langsung dari web.
+  Foto disajikan lewat route
+  /admin/laporan/{laporan}/foto/{foto}
+  (middleware auth + active).
+end note
+
+@enduml

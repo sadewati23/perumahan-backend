@@ -1,0 +1,73 @@
+@startuml Sequence Diagram - Login Area Admin
+title Diagram Sequence: Login Petugas / Administrator
+
+autonumber
+skinparam shadowing false
+skinparam SequenceMessageAlign left
+
+actor "Petugas / Admin" as User
+participant "Browser" as Browser
+participant "Route\nguest + tanpa-cache" as Route
+participant "AuthController" as Auth
+participant "RateLimiter" as RL
+participant "Laravel Auth\n(session guard)" as Guard
+participant "Database users" as DB
+participant "Session" as Sess
+
+User -> Browser : buka /login
+Browser -> Route : GET /login
+Route -> Auth : showLogin()
+alt sudah login
+  Auth --> Browser : redirect /admin/dashboard
+else guest
+  Auth --> Browser : view login.login
+  Browser --> User : form login
+end
+
+User -> Browser : username + password
+Browser -> Route : POST /login
+Route -> Auth : login(request)
+Auth -> Auth : normalisasi username\n(lowercase + trim)
+Auth -> Auth : validasi input
+Auth -> RL : cek percobaan per username + IP\n(maks. 5 / menit)
+alt terlalu banyak percobaan
+  RL --> Auth : tooManyAttempts
+  Auth --> Browser : 422 "Terlalu banyak percobaan"
+else masih diizinkan
+  Auth -> RL : cek percobaan per username\n(maks. 5 / menit, tanpa IP)
+  alt kena batas
+    Auth -> RL : hit(kunci login)
+    Auth --> Browser : 422 "Terlalu banyak percobaan untuk akun ini"
+  else lanjut
+    Auth -> Guard : attempt(username, password,\nis_active = true)
+    Guard -> DB : SELECT user by username
+    DB --> Guard : user / null
+    alt kredensial salah / akun nonaktif
+      Guard --> Auth : false
+      Auth -> RL : hit(kunci login + kunci username)
+      Auth --> Browser : 422 "Username atau password salah,\natau akun dinonaktifkan"
+    else kredensial benar
+      Guard --> Auth : true
+      alt APP_ENV = production dan email @perumahan.test
+        Auth -> Guard : logout()
+        Auth -> Sess : invalidate + regenerateToken
+        Auth -> RL : hit(kunci login)
+        Auth -> Auth : Log::critical (sekali per jam)
+        Auth --> Browser : 422 pesan generik
+      else akun valid
+        Auth -> RL : clear(kunci login + kunci username)
+        Auth -> Sess : regenerate()
+        Auth --> Browser : redirect intended\n/admin/dashboard
+        Browser --> User : dashboard
+      end
+    end
+  end
+end
+
+== Setiap request admin berikutnya ==
+User -> Browser : akses /admin/*
+Browser -> Route : request
+Route -> Route : middleware auth + active\n+ tanpa-cache
+Route --> User : konten (atau redirect /login)
+
+@enduml

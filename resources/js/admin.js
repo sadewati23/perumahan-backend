@@ -1,6 +1,6 @@
 /**
  * Entri JavaScript untuk AREA ADMIN (layout layouts/admin dan semua
- * admin/auth/*): dashboard, perumahan, laporan, wilayah, pengguna,
+ * login/*): dashboard, perumahan, laporan, wilayah, pengguna,
  * login, lupa/reset/konfirmasi password.
  *
  * Modul umum dipakai kedua area; modul khusus publik tidak dimuat di sini.

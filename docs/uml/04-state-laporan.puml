@@ -1,0 +1,42 @@
+@startuml State Machine - Status Laporan
+title Diagram State: Status Laporan Warga
+
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+}
+
+[*] --> Baru : laporan dibuat (POST /lapor)
+
+Baru --> Diproses : petugas mulai menangani
+Baru --> Ditolak : laporan tidak valid
+
+Diproses --> Selesai : penanganan selesai
+Diproses --> Ditolak : tidak dapat ditangani
+
+Selesai --> Diproses : dibuka kembali\n(selesai_pada = null)
+Ditolak --> Diproses : ditinjau ulang
+
+Selesai --> [*] : hapus otomatis / manual
+Ditolak --> [*] : hapus manual
+Baru --> [*] : hapus manual
+Diproses --> [*] : hapus manual
+
+note right of Selesai
+  selesai_pada diisi sekali saat pertama
+  kali berstatus selesai.
+  Auto-delete setelah N hari
+  (LAPORAN_HAPUS_OTOMATIS_HARI)
+  bila jangan_hapus_otomatis = false
+  dan selesai_pada >= LAPORAN_HAPUS_OTOMATIS_SEJAK.
+end note
+
+note bottom of Diproses
+  Setiap perubahan status menulis satu baris
+  LaporanRiwayat (audit trail hanya-tambah).
+  Perubahan catatan tanpa ganti status tidak
+  membuat baris riwayat baru.
+end note
+
+@enduml

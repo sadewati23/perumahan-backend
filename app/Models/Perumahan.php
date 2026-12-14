@@ -207,11 +207,6 @@ class Perumahan extends Model
         return $this->status_theme['badge'];
     }
 
-    public function getBadgeStatusAttribute(): string
-    {
-        return $this->status_badge_class;
-    }
-
     public function getLuasLahanHaAttribute(): float
     {
         return round((float) $this->luas_lahan / 10000, 4);

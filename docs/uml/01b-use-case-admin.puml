@@ -1,0 +1,98 @@
+@startuml Diagram Use Case Admin - Sistem Informasi Data Perumahan
+title Diagram Use Case: Admin (Administrator & Petugas)
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+}
+skinparam actor {
+  BackgroundColor #E0F2FE
+  BorderColor #0369A1
+}
+
+actor "Admin\n(Administrator & Petugas)" as Admin
+actor "Scheduler (cron)" as Cron
+
+rectangle "Sistem Informasi Data Perumahan" {
+
+  package "Autentikasi" {
+    usecase "Login (username/email)" as UC10
+    usecase "Lupa & reset password" as UC11
+    usecase "Konfirmasi password" as UC12
+    usecase "Logout" as UC13
+  }
+
+  package "Area Admin" {
+    usecase "Melihat dashboard statistik" as UC20
+    usecase "Mengelola data perumahan" as UC21
+    usecase "Mengimpor CSV / Excel" as UC22
+    usecase "Mengelola peta & koordinat" as UC23
+    usecase "Mengelola master wilayah" as UC24
+    usecase "Mengelola laporan warga" as UC25
+    usecase "Mengunggah foto perbaikan" as UC26
+    usecase "Mencetak / mengunduh Word" as UC27
+    usecase "Melihat foto laporan privat" as UC28
+    usecase "Mengelola pengguna" as UC29
+    usecase "Menghapus data" as UC30
+  }
+
+  package "Pemeliharaan" {
+    usecase "Hapus laporan kedaluwarsa" as UC40
+    usecase "Periksa produksi / bersihkan file yatim" as UC41
+  }
+}
+
+' --- Aktor utama ---
+Admin --> UC10
+Admin --> UC20
+Admin --> UC21
+Admin --> UC22
+Admin --> UC23
+Admin --> UC24
+Admin --> UC25
+Admin --> UC26
+Admin --> UC27
+Admin --> UC28
+Admin --> UC29
+Admin --> UC13
+
+Cron --> UC40
+
+' --- Relasi antar use case ---
+UC21 ..> UC23 : <<extend>>
+UC25 ..> UC26 : <<extend>>
+UC25 ..> UC27 : <<extend>>
+UC21 ..> UC30 : <<extend>>
+UC25 ..> UC30 : <<extend>>
+UC24 ..> UC30 : <<extend>>
+
+' Aksi hapus selalu butuh konfirmasi password (role:admin + password.confirm)
+UC30 ..> UC12 : <<include>>
+UC29 ..> UC12 : <<include>>
+
+UC10 ..> UC11 : <<extend>>
+UC13 ..> UC10 : <<include>>
+
+note bottom of Admin
+  Admin mencakup Administrator dan Petugas.
+  Petugas dapat menambah/mengubah data dan
+  mengunggah foto perbaikan, tetapi tidak
+  dapat menghapus data.
+end note
+
+note bottom of UC30
+  Hapus perumahan, laporan, kecamatan,
+  kelurahan, dan pengguna hanya untuk
+  Administrator + konfirmasi password.
+end note
+
+note bottom of UC40
+  Dijalankan scheduler tiap jam.
+  Fail-closed bila LAPORAN_HAPUS_OTOMATIS_SEJAK
+  kosong; mendukung --dry-run.
+end note
+
+@enduml

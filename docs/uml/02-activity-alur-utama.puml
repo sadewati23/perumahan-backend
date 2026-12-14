@@ -1,0 +1,55 @@
+@startuml Activity Diagram - Alur Utama Aplikasi
+title Diagram Aktivitas: Alur Utama Aplikasi
+
+skinparam shadowing false
+skinparam ActivityBackgroundColor #F8FAFC
+skinparam ActivityBorderColor #334155
+skinparam ActivityDiamondBackgroundColor #FEF3C7
+skinparam ActivityDiamondBorderColor #B45309
+
+start
+
+:Buka aplikasi di browser;
+
+if (Request ke /admin dan sudah login?) then (ya)
+  :Middleware auth + active + tanpa-cache;
+  :Dashboard admin;
+
+  fork
+    :Kelola data perumahan\n(CRUD, foto, PSU, tipe unit);
+    :Impor CSV / Excel;
+    :Peta admin & pemilih koordinat;
+  fork again
+    :Kelola laporan warga\n(filter, detail, ubah status);
+    :Unggah / hapus foto perbaikan;
+    :Cetak / unduh Word;
+  fork again
+    :Kelola master wilayah\n(kecamatan & kelurahan);
+  fork again
+    :Kelola pengguna\n(khusus administrator);
+  end fork
+
+else (tidak)
+  :Portal publik (tanpa login);
+
+  fork
+    :Beranda & statistik;
+    :Cari / filter perumahan;
+    :Detail perumahan;
+  fork again
+    :Peta sebaran;
+    :GeoJSON untuk WebGIS / QGIS;
+  fork again
+    :Isi form laporan warga;
+    :Kirim laporan + foto bukti;
+    :Terima kode tiket;
+  fork again
+    :Cek status laporan\nvia kode tiket;
+  end fork
+endif
+
+:Selesai;
+
+stop
+
+@enduml

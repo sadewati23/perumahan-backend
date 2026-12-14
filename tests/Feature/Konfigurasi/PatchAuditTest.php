@@ -5,14 +5,12 @@ namespace Tests\Feature\Konfigurasi;
 use App\Models\User;
 use App\Notifications\ResetPasswordNotification;
 use App\Support\HostTepercaya;
-use App\Support\OriginAplikasi;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\PerumahanSeeder;
 use Database\Seeders\UserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Notification;
 use ReflectionMethod;
 use Tests\TestCase;
 

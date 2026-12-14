@@ -12,7 +12,6 @@ use Illuminate\Validation\ValidationException;
 use PhpOffice\PhpSpreadsheet\Reader\Csv;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 /**
  * Impor data perumahan dari file CSV / XLSX / XLS sesuai format template.
@@ -53,11 +52,6 @@ class PerumahanImportService
         'lokasi_lahan_pemakaman' => ['lokasi_lahan_pemakaman', 'lokasi_pemakaman'],
         'keterangan' => ['keterangan', 'catatan'],
     ];
-
-    public function headerTemplate(): array
-    {
-        return array_keys(self::KOLOM);
-    }
 
     /**
      * Baca sheet pertama file dan kembalikan baris-baris data

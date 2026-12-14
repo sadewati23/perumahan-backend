@@ -271,15 +271,24 @@
                             </h2>
 
                             <div class="mt-4 grid gap-4">
-                                <x-field name="nama_pelapor" for="nama_pelapor" label="Nama Lengkap"
-                                         required hint="Nama seperti pada KTP; hanya dipakai untuk tindak lanjut laporan.">
+                                 <x-field name="nama_pelapor" for="nama_pelapor" label="Nama Lengkap"
+                                          required hint="Nama seperti pada KTP; hanya dipakai untuk tindak lanjut laporan.">
                                     <input type="text" id="nama_pelapor" name="nama_pelapor"
                                            value="{{ old('nama_pelapor') }}" maxlength="100" required
                                            autocomplete="name" enterkeyhint="next"
                                            placeholder="Contoh: Budi Santoso"
                                            class="input">
-                                </x-field>
-                            </div>
+                                 </x-field>
+
+                                 <x-field name="kontak_pelapor" for="kontak_pelapor" label="Nomor HP / WhatsApp"
+                                          required hint="Nomor yang dapat dihubungi petugas untuk tindak lanjut laporan.">
+                                     <input type="tel" id="kontak_pelapor" name="kontak_pelapor"
+                                            value="{{ old('kontak_pelapor') }}" maxlength="100" required
+                                            autocomplete="tel" inputmode="tel" enterkeyhint="next"
+                                            placeholder="Contoh: 081234567890"
+                                            class="input">
+                                 </x-field>
+                             </div>
                         </div>
 
                         {{-- 4. Detail per jenis --}}

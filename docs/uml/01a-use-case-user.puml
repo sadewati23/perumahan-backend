@@ -1,0 +1,55 @@
+@startuml Diagram Use Case User - Sistem Informasi Data Perumahan
+title Diagram Use Case: User (Warga / Publik)
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+}
+skinparam actor {
+  BackgroundColor #E0F2FE
+  BorderColor #0369A1
+}
+
+actor "User\n(Warga / Publik)" as User
+
+rectangle "Sistem Informasi Data Perumahan" {
+
+  package "Portal Publik (tanpa login)" {
+    usecase "Melihat beranda & statistik" as UC01
+    usecase "Mencari & memfilter perumahan" as UC02
+    usecase "Melihat detail perumahan" as UC03
+    usecase "Melihat peta sebaran" as UC04
+    usecase "Mengakses GeoJSON" as UC05
+    usecase "Mengirim laporan warga" as UC06
+    usecase "Melampirkan foto bukti" as UC06a
+    usecase "Mengecek status laporan\n(kode tiket)" as UC07
+  }
+}
+
+' --- Aktor utama ---
+User --> UC01
+User --> UC02
+User --> UC03
+User --> UC04
+User --> UC05
+User --> UC06
+User --> UC07
+
+' --- Relasi antar use case ---
+UC06 ..> UC06a : <<include>>
+
+note bottom of UC06
+  Form publik dilindungi honeypot,
+  rate limit, dan validasi foto.
+end note
+
+note bottom of UC07
+  Status hanya bisa dicek dengan
+  kode tiket yang diberikan
+  setelah laporan terkirim.
+end note
+
+@enduml

@@ -40,8 +40,4 @@ class LaporanFoto extends Model
         return route('laporan.foto', ['laporan' => $this->laporan_id, 'foto' => $this->id]);
     }
 
-    public function getLabelTipeAttribute(): string
-    {
-        return $this->tipe === self::TIPE_PERBAIKAN ? 'Hasil Perbaikan' : 'Kondisi Awal';
-    }
 }

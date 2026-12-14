@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
@@ -10,7 +9,7 @@ use Tests\TestCase;
  *
  * Aturan (dari inventaris Fase 0 refaktorisasi):
  *  - layouts/publik dan seluruh view publik/*          → entri publik.js
- *  - layouts/admin dan SEMUA admin/auth/*              → entri admin.js
+ *  - layouts/admin dan SEMUA login/*                  → entri admin.js
  *  - components/, partials/, vendor/pagination dipakai KEDUA area
  *
  * Modul dipetakan dari foldernya: js/umum/* termasuk kedua entri,
@@ -55,7 +54,7 @@ class CakupanJsTest extends TestCase
         $this->assertStringContainsString('resources/js/admin.js', $this->isiView('layouts/admin'));
         $this->assertStringContainsString('resources/js/publik.js', $this->isiView('layouts/publik'));
 
-        foreach (glob(resource_path('views/admin/auth/*.blade.php')) ?: [] as $blade) {
+        foreach (glob(resource_path('views/login/*.blade.php')) ?: [] as $blade) {
             $this->assertStringContainsString(
                 'resources/js/admin.js',
                 (string) file_get_contents($blade),
@@ -268,6 +267,10 @@ class CakupanJsTest extends TestCase
         if ($area === 'admin') {
             $hasil['layouts/admin'] = $this->isiView('layouts/admin');
             foreach (glob(resource_path('views/admin/**/*.blade.php')) ?: [] as $blade) {
+                $relatif = str_replace('\\', '/', $blade);
+                $hasil[str_replace(resource_path('views/'), '', $relatif)] = (string) file_get_contents($blade);
+            }
+            foreach (glob(resource_path('views/login/**/*.blade.php')) ?: [] as $blade) {
                 $relatif = str_replace('\\', '/', $blade);
                 $hasil[str_replace(resource_path('views/'), '', $relatif)] = (string) file_get_contents($blade);
             }

@@ -203,44 +203,14 @@ class Laporan extends Model
         return self::STATUS[$this->status] ?? $this->status;
     }
 
-    public function getBadgeStatusAttribute(): string
-    {
-        return match ($this->status) {
-            'baru' => 'bg-amber-100 text-amber-700 ring-amber-600/20',
-            'diproses' => 'bg-sky-100 text-sky-700 ring-sky-600/20',
-            'selesai' => 'bg-emerald-100 text-emerald-700 ring-emerald-600/20',
-            'ditolak' => 'bg-rose-100 text-rose-700 ring-rose-600/20',
-            default => 'bg-slate-100 text-slate-700 ring-slate-600/20',
-        };
-    }
-
     public function getLabelJenisAttribute(): string
     {
         return self::JENIS[$this->jenis] ?? $this->jenis;
     }
 
-    public function getBadgeJenisAttribute(): string
-    {
-        return match ($this->jenis) {
-            self::JENIS_KERUSAKAN => 'bg-indigo-100 text-indigo-700 ring-indigo-600/20',
-            self::JENIS_PENGADUAN => 'bg-violet-100 text-violet-700 ring-violet-600/20',
-            self::JENIS_BANGUNAN_LIAR => 'bg-orange-100 text-orange-700 ring-orange-600/20',
-            default => 'bg-slate-100 text-slate-700 ring-slate-600/20',
-        };
-    }
-
     public function getLabelTingkatAttribute(): ?string
     {
         return $this->tingkat !== null ? (self::TINGKAT[$this->tingkat] ?? $this->tingkat) : null;
-    }
-
-    public function getBadgeTingkatAttribute(): string
-    {
-        return match ($this->tingkat) {
-            'rusak_berat' => 'bg-rose-100 text-rose-700 ring-rose-600/20',
-            'rusak_ringan' => 'bg-amber-100 text-amber-700 ring-amber-600/20',
-            default => 'bg-slate-100 text-slate-700 ring-slate-600/20',
-        };
     }
 
     /**
